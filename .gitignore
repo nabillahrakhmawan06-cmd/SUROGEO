@@ -1,0 +1,14 @@
+# Kredensial — jangan pernah di-commit
+.env
+app/.env
+.streamlit/secrets.toml
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Sistem
+.DS_Store
+Thumbs.db
