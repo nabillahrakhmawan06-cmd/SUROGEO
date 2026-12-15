@@ -138,53 +138,8 @@ Sesuaikan versi folder dan port:
 
 ---
 
-## Pemenuhan 8 syarat wajib
-
-| # | Syarat | Bukti di proyek |
-|---|---|---|
-| 01 | ≥ 4 tabel spasial + PK + GiST | 6 tabel spasial (`01`, `05`), semua `SERIAL PRIMARY KEY` + index GiST |
-| 02 | ≥ 3 query spasial (intersection/proximity) | `queries.sql`: Q1 `ST_Intersects`, Q2 `ST_DWithin`, Q3 KNN `<->`, Q4 `ST_Buffer`+`ST_Intersection`+`ST_Area` |
-| 03 | Peta, filter wilayah, popup, statistik | tab Peta & Filter, Keterjangkauan, Ringkasan |
-| 04 | Hasil filter dari query PostGIS | query berparameter + panel SQL di setiap tab |
-| 05 | Metadata ≥ 4 dataset | tabel `dataset_metadata` (6 dataset) + tab Katalog + `data/metadata.csv` |
-| 06 | ≥ 1 layer PostGIS di GeoServer | 7 layer di workspace `geoportal_sby` |
-| 07 | Layanan dibuka dari QGIS | checklist + screenshot (panduan bagian 8–9) |
-| 08 | Reproduksi | skrip SQL berurutan, `requirements.txt`, `.env.example`, README ini, `backup.dump` |
-
-## Metode singkat
-
-- **Halte aktif**: dari 1.021 halte OSM, hanya yang berjarak ≤ 20 m dari 16 jalur rute
-  (893 lokasi; 244 dilayani Suroboyo Bus).
-- **Keterjangkauan**: fasilitas terjangkau bila jarak garis lurus ke halte terdekat
-  ≤ radius (bawaan 500 m), dihitung dengan tipe `geography` (meter).
-- **CRS**: penyimpanan EPSG:4326; jarak via `geography`; luas via EPSG:32749.
-
-## Keterbatasan
-
-- OSM tidak dijamin lengkap; sekolah/faskes diwakili titik.
-- Jarak adalah garis lurus, bukan rute jalan kaki di jaringan jalan.
-- Halte nonaktif yang masih di pinggir rute mungkin ikut terhitung; rute perlu
-  dicocokkan dengan data Dishub/GOBIS terbaru.
-- Faskes hanya rumah sakit dan puskesmas (klinik swasta dikeluarkan).
-
-## Keamanan
-
-- Kredensial hanya di `app/.env` (masuk `.gitignore`), **jangan di-commit**.
-- Ganti sandi admin GeoServer bawaan.
-- Disarankan akun database khusus aplikasi yang hanya `SELECT` (contoh di `07_fungsi_aplikasi.sql`).
-- Port PostgreSQL tidak dibuka ke internet; demo dijalankan lokal.
-
 ## Lisensi dan atribusi data
 
 - © OpenStreetMap contributors — ODbL 1.0 (sekolah, faskes, halte)
 - Badan Informasi Geospasial — batas kelurahan (TASWIL 2023)
-- Repositori Transum-Surabaya — jalur rute (**periksa lisensinya**)
-
-## Anggota kelompok
-
-| Nama | NRP | Bagian yang dijelaskan saat demo |
-|---|---|---|
-| | | Data & metadata |
-| | | Database & query spasial |
-| | | Aplikasi |
-| | | GeoServer & uji QGIS |
+- Repositori Transum-Surabaya — jalur rute 
