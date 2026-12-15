@@ -1,145 +1,100 @@
-# Mini Geoportal Fasilitas Publik Surabaya
+# SUROGEO: Mini Geoportal Fasilitas Publik Surabaya
 
-Tugas Besar **Infrastruktur Informasi Geospasial** — Teknik Geomatika ITS
-**Tema A – Fasilitas Publik** · Wilayah studi: **Kota Surabaya**
-
-> **Pertanyaan utama:** seberapa terjangkau sekolah dan fasilitas kesehatan
-> dari halte Suroboyo Bus?
-
-Sistem lokal: **PostgreSQL 19 + PostGIS 3.7** → **aplikasi Python (Streamlit + Folium)**
-dan **GeoServer (WMS/WFS)** → diuji di **QGIS**.
+SUROGEO menganalisis seberapa terjangkau sekolah dan fasilitas kesehatan di Kota Surabaya dari halte Suroboyo Bus. Data disimpan di **PostgreSQL/PostGIS**, ditampilkan melalui aplikasi web **Python (Streamlit dan Folium)**, dan dipublikasikan sebagai layanan **WMS/WFS** melalui **GeoServer**.
 
 ---
 
-## Struktur folder
+## Struktur Folder
 
 ```
 mini-geoportal/
-├─ data/
-│  ├─ raw/                 GeoPackage asli (sekolah, faskes, halte, rute, batas kelurahan)
-│  ├─ sumber_data.csv      daftar sumber, lisensi, jumlah fitur
-│  └─ metadata.csv         ekspor tabel dataset_metadata
-├─ database/
-│  ├─ 01_create_tables.sql          skema, PK, CHECK, index GiST
-│  ├─ 02_import_data.sql            data GeoPackage → schema staging
-│  ├─ 03_isi_tabel_final.sql        staging → tabel final (+ filter halte aktif)
-│  ├─ 04_analisis_keterjangkauan.sql cek kualitas + view keterjangkauan 500 m
-│  ├─ 05_batas_wilayah.sql          kelurahan, kecamatan (dissolve), v_akses_kecamatan
-│  ├─ 06_metadata.sql               tabel dataset_metadata (6 dataset)
-│  ├─ 07_fungsi_aplikasi.sql        view & fungsi berparameter untuk aplikasi
-│  ├─ queries.sql                   query spasial inti (Q1–Q6)
-│  └─ backup.dump                   cadangan (dibuat dengan pg_dump, lihat langkah 5)
 ├─ app/
-│  ├─ app.py  db.py  requirements.txt  .env.example
+│  ├─ app.py              aplikasi web Streamlit
+│  ├─ db.py               koneksi ke PostGIS
+│  ├─ uji_kinerja.py      skrip uji waktu respons
+│  ├─ requirements.txt    daftar library Python
+│  └─ .env.example        contoh pengaturan koneksi database
+├─ data/
+│  ├─ raw/                data GeoPackage asli
+│  ├─ sumber_data.csv     sumber dan lisensi data
+│  └─ metadata.csv        ekspor tabel dataset_metadata
+├─ database/
+│  ├─ 01–07_*.sql         skrip pembuatan tabel, impor, analisis, dan fungsi
+│  └─ queries.sql         query spasial inti (Q1–Q6)
 ├─ geoserver/
-│  ├─ panduan_layanan.md            langkah publish WMS/WFS + uji QGIS
-│  └─ sld/                          6 gaya SLD
-├─ docs/
-│  ├─ arsitektur_dan_erd.md         diagram arsitektur + ERD (Mermaid)
-│  └─ persona_user_story.md         persona, user story, proses bisnis
+│  ├─ panduan_layanan.md  langkah publikasi WMS/WFS
+│  └─ sld/                gaya tampilan layer
+├─ docs/                  arsitektur, ERD, persona, dan user story
 └─ README.md
 ```
 
-## Prasyarat
+## Perangkat yang Digunakan
 
-| Perangkat | Versi | Catatan |
-|---|---|---|
-| PostgreSQL + PostGIS | 19 + 3.7 | ingat sandi `postgres` dan **port** (5432/5433) |
-| Python | 3.12 (≥ 3.10) | centang *Add python.exe to PATH* |
-| VS Code | terbaru | extension **Python** (Microsoft) |
-| Java (Temurin) | 17 atau 21 | untuk GeoServer |
-| GeoServer | stabil terbaru | |
-| QGIS | LTR | uji klien WMS/WFS |
+| Perangkat | Versi |
+|---|---|
+| PostgreSQL + PostGIS | 19 + 3.7 |
+| Python | 3.14 |
+| Java (Temurin) | 21 |
+| GeoServer | 3.0.2 |
+| QGIS | LTR |
 
 ---
 
-## Langkah 1 — Database
+## Cara Menjalankan
 
-1. pgAdmin → buat database **`Geoportal`** di server PostgreSQL 19.
-2. Buka *Query Tool* di database `Geoportal`, lalu jalankan berurutan
-   (*Open File* → **F5**):
+### 1. Database
 
-   `01` → `02` → `03` → `04` → `05` → `06` → `07`
+1. Di pgAdmin, buat database **`Geoportal`** pada server PostgreSQL 19.
+2. Buka **Query Tool**, lalu jalankan skrip di folder `database` secara berurutan: `01` sampai `07`.
+3. Setelah selesai, database berisi 154 kelurahan, 31 kecamatan, 1.061 sekolah, 168 fasilitas kesehatan, 893 lokasi halte, dan 16 rute bus.
 
-   Semua skrip aman dijalankan ulang. Titik periksa setelah `07`:
+### 2. Aplikasi
 
-   | Tabel | Jumlah |
-   |---|---|
-   | batas_kelurahan / batas_kecamatan | 154 / 31 |
-   | sekolah / faskes | 1.061 / 168 |
-   | halte (lokasi unik) / rute_bus | 893 / 16 |
-   | dataset_metadata | 6 |
+Buka folder proyek di VS Code, lalu jalankan di terminal:
 
-3. Coba `database/queries.sql` blok demi blok.
+```powershell
+cd app
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+copy .env.example .env
+```
 
-## Langkah 2 — Aplikasi (VS Code)
+Buka file `app/.env`, isi **PGPORT** dan **PGPASSWORD** sesuai komputer Anda, lalu jalankan:
 
-1. VS Code → *File → Open Folder* → pilih folder `mini-geoportal`.
-2. Buka terminal (**Ctrl + `**) lalu:
+```powershell
+streamlit run app.py
+```
 
-   ```bat
-   cd app
-   python -m venv .venv
-   .venv\Scripts\activate
-   python -m pip install -r requirements.txt
-   copy .env.example .env
-   ```
+Aplikasi terbuka di <http://localhost:8501>.
 
-   Bila `activate` ditolak PowerShell, jalankan sekali:
-   `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`, atau pakai terminal *Command Prompt*.
+### 3. GeoServer
 
-3. Buka `app/.env`, isi **PGPORT** (5432/5433) dan **PGPASSWORD**.
-4. Jalankan:
+Jalankan `C:\geoserver\bin\startup.bat`, lalu ikuti `geoserver/panduan_layanan.md` untuk membuat workspace `geoportal_sby` dan mempublikasikan layer. Layanan dapat diuji di QGIS melalui alamat:
 
-   ```bat
-   python -m streamlit run app.py
-   ```
-
-   Browser terbuka di <http://localhost:8501>. Hentikan dengan **Ctrl + C**.
-
-### Isi aplikasi
-
-| Tab | Fungsi geoportal | SQL/PostGIS |
-|---|---|---|
-| Peta & Filter | map viewer, filter kecamatan & jenis, popup, statistik, unduh | `ST_Intersects` |
-| Keterjangkauan Halte | analisis radius halte → fasilitas, grafik, daftar prioritas, unduh | `fn_akses_fasilitas` (KNN `<->`, `ST_DWithin`) |
-| Radius Layanan | klik peta → fasilitas & halte dalam radius | `fn_fasilitas_dalam_radius` (`ST_DWithin`) |
-| Ringkasan Kecamatan | peta tematik % terjangkau per kecamatan | `fn_ringkasan_kecamatan` |
-| Katalog Metadata | daftar & detail metadata, unduh metadata dan data | `dataset_metadata` |
-| Tentang | tujuan, pengguna, metode, keterbatasan, atribusi | – |
-
-Setiap tab punya panel **"SQL yang dijalankan di PostGIS"** sebagai bukti bahwa angka
-berasal dari query. Semua nilai dari pengguna dikirim sebagai **parameter**
-(bukan disambung ke teks SQL). Hasil query di-cache 10 menit; bila data di database
-diubah, pakai menu ⋮ → *Clear cache*.
-
-## Langkah 3 — GeoServer (WMS/WFS)
-
-Ikuti `geoserver/panduan_layanan.md`: workspace `geoportal_sby`, store PostGIS
-(schema `geoportal`), publish 7 layer, unggah gaya SLD, uji request di browser.
-
-## Langkah 4 — Uji klien di QGIS
-
-Tambahkan WMS dan WFS dari `http://localhost:8080/geoserver/geoportal_sby/ows`,
-pakai *Identify* dan *Attribute Table*, simpan tangkapan layar
-(checklist di `geoserver/panduan_layanan.md` bagian 9).
-
-## Langkah 5 — Cadangan dan uji pulih
-
-Sesuaikan versi folder dan port:
-
-```bat
-"C:\Program Files\PostgreSQL\19\bin\pg_dump" -h localhost -p 5433 -U postgres -Fc -f database\backup.dump Geoportal
-
-"C:\Program Files\PostgreSQL\19\bin\createdb" -h localhost -p 5433 -U postgres uji_pulih
-"C:\Program Files\PostgreSQL\19\bin\psql" -h localhost -p 5433 -U postgres -d uji_pulih -c "CREATE EXTENSION postgis;"
-"C:\Program Files\PostgreSQL\19\bin\pg_restore" -h localhost -p 5433 -U postgres -d uji_pulih --no-owner --no-privileges database\backup.dump
+```
+http://localhost:8080/geoserver/geoportal_sby/ows
 ```
 
 ---
 
-## Lisensi dan atribusi data
+## Fitur Aplikasi
 
-- © OpenStreetMap contributors — ODbL 1.0 (sekolah, faskes, halte)
-- Badan Informasi Geospasial — batas kelurahan (TASWIL 2023)
-- Repositori Transum-Surabaya — jalur rute 
+| Tab | Fungsi |
+|---|---|
+| Peta & Filter | Menampilkan peta fasilitas, filter kecamatan dan jenis, serta unduh data |
+| Keterjangkauan Halte | Menghitung fasilitas yang terjangkau dari halte dalam radius tertentu |
+| Radius Layanan | Mencari fasilitas dan halte di sekitar titik yang diklik |
+| Ringkasan Kecamatan | Menampilkan persentase keterjangkauan per kecamatan |
+| Katalog Metadata | Menampilkan metadata setiap dataset |
+| Tentang | Tujuan, metode, keterbatasan, dan atribusi data |
+
+Setiap tab menampilkan query SQL yang dijalankan di PostGIS.
+
+---
+
+## Sumber dan Lisensi Data
+
+- Sekolah, fasilitas kesehatan, dan halte: © OpenStreetMap contributors, lisensi ODbL 1.0
+- Batas kelurahan: Badan Informasi Geospasial (2023)
+- Rute bus: repositori Hazidien/Transum-Surabaya, digunakan dengan izin pemilik
