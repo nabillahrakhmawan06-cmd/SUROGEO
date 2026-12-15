@@ -1,6 +1,6 @@
 # SUROGEO: Mini Geoportal Fasilitas Publik Surabaya
 
-SUROGEO menganalisis seberapa terjangkau sekolah dan fasilitas kesehatan di Kota Surabaya dari halte Suroboyo Bus. Data disimpan di **PostgreSQL/PostGIS**, ditampilkan melalui aplikasi web **Python (Streamlit dan Folium)**, dan dipublikasikan sebagai layanan **WMS/WFS** melalui **GeoServer**.
+SUROGEO menganalisis seberapa terjangkau sekolah dan fasilitas kesehatan di Kota Surabaya dari halte Suroboyo Bus dan Wira Wiri. Data disimpan di **PostgreSQL/PostGIS**, ditampilkan melalui aplikasi web **Python (Streamlit dan Folium)**, dan dipublikasikan sebagai layanan **WMS/WFS** melalui **GeoServer**.
 
 ---
 
