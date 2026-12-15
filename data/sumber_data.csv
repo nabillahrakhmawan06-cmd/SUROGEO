@@ -1,0 +1,7 @@
+dataset_id,berkas_asli,isi,sumber,url,lisensi,tahun_data,crs_asli,jumlah_fitur_asli,jumlah_dipakai,catatan
+DS01,raw/Batas_Kelurahan.gpkg,Batas kelurahan Kota Surabaya,Badan Informasi Geospasial (TASWIL 2023),https://tanahair.indonesia.go.id,Ketentuan penggunaan data BIG,2023,EPSG:4326,154,154,Atribut WADMKC dipakai sebagai nama kecamatan
+DS02,(turunan DS01),Batas kecamatan Kota Surabaya,Diolah dari DS01 (ST_Union),https://tanahair.indonesia.go.id,Ketentuan penggunaan data BIG,2023,EPSG:4326,-,31,Dissolve kelurahan per kecamatan
+DS03,raw/Sekolah.gpkg,Sekolah,OpenStreetMap (Overpass),https://www.openstreetmap.org,ODbL 1.0,2026,EPSG:4326,1061,1061,Jenjang dari tag school:type_idn atau ditebak dari nama
+DS04,raw/Fasilitas_Kesehatan.gpkg,Rumah sakit dan puskesmas,OpenStreetMap (Overpass),https://www.openstreetmap.org,ODbL 1.0,2026,EPSG:4326,405,168,Klinik/posyandu/lab dikeluarkan
+DS05,raw/Halte_Bis.gpkg,Halte bus,OpenStreetMap (Overpass),https://www.openstreetmap.org,ODbL 1.0,2026,EPSG:4326,1021,893,Halte <= 20 m dari jalur rute dianggap aktif
+DS06,raw/Rute_Bus_Surabaya.gpkg,Jalur rute Suroboyo Bus dan Wira Wiri,Repositori Transum-Surabaya (GitHub),https://github.com,PERIKSA lisensi repositori sumber,2026,EPSG:4326,16,16,Nilai Z dibuang
